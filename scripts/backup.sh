@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# Daily database backup on the server (Fase 5, K2). Run by cron as root:
+# Daily database backup on the server (Fase 5, K2). Run by cron as root (01.00 WIB, before the
+# 02.00 retraining):
 #   scripts/backup.sh            dump both databases, keep 14 days, encrypted copy for off-site
 #   scripts/backup.sh --restore-test   restore the newest dump into a scratch database and compare
 # Dumps never leave the server unencrypted: the off-site copy is encrypted with the owner's age
@@ -42,4 +43,11 @@ for db in kawanpasar airflow; do
 done
 find "$DIR" -name '*.dump' -mtime +"$KEEP_DAYS" -delete
 find "$DIR/offsite" -name '*.dump.age' -mtime +"$KEEP_DAYS" -delete
+# Off-site copy (K2): only the encrypted files, to the owner's Google Drive (rclone remote
+# `gdrive`, scope drive.file), when that remote is configured. The Drive keeps the same 14 days.
+if command -v rclone >/dev/null && rclone listremotes 2>/dev/null | grep -q '^gdrive:$'; then
+  rclone copy "$DIR/offsite" gdrive:kawan-pasar-cadangan --max-age 48h
+  rclone delete gdrive:kawan-pasar-cadangan --min-age "${KEEP_DAYS}d"
+  echo "salinan terenkripsi dikirim ke Google Drive"
+fi
 echo "cadangan $STAMP selesai: $(du -sh "$DIR" | cut -f1)"
