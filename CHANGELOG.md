@@ -2,6 +2,19 @@
 
 Format mengikuti [Keep a Changelog](https://keepachangelog.com/id-ID/1.1.0/). Versi produk mengikuti fase pengembangan.
 
+## [Uji prospektif ARIF-Net] — 2026-12-04
+
+### Ditambahkan
+
+- Ringkasan hasil uji prospektif buta ARIF-Net v1.1.0 (`services/model-arifnet/model/prospective-v1.1.0.json`, ADR 0018). Isinya relMAE gabungan semua model, relMAE A0 per komoditas × horizon, dan status K-1 sampai K-5.
+- Halaman `/arif-net` mendapat bagian **Uji prospektif buta**: tabel gabungan (A0 0,963 vs ARIMA 0,996, persistence 1,000), daftar kriteria lolos/gagal, dan tabel per komoditas × horizon. Angkanya diuji terhadap berkas ringkasan.
+
+### Diubah
+
+- A0 dinyatakan lolos uji prospektif (K-1 sampai K-4; K-5 gagal) dan tetap dipakai.
+- Keterbatasan model diperbarui: jendela uji ±2 bulan, h ≥ 90 hanya didukung validasi, dan beras belum teruji karena harganya tidak berubah.
+- Kunci uji prospektif pipeline terbuka setelah `OPENED.json` dan `REGISTERED.json` asli dipasang di `services/pipeline/config/prospective/` (lokal; produksi menyusul oleh pemilik).
+
 ## [Fase 4C — Admin Pipeline dan Model] — 2026-11-25
 
 ### Ditambahkan
