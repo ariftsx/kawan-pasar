@@ -1,0 +1,75 @@
+{
+  "_meta": "Ringkasan uji prospektif buta ARIF-Net v1.1.0 (protokol v1.1.0 §5-6). Sumber: ARIF-Net results/prospektif/summary_20261203-190646.csv dan predictions/*.csv (commit d71bb7f). relMAE gabungan = sum|r - r_hat| / sum|r| atas semua baris (komoditas x horizon); ensembel 5 seed untuk model neural. Disusun 4 Des 2026.",
+  "opened_utc": "2026-12-03T06:19:18+00:00",
+  "finished_utc": "2026-12-03T12:06:46+00:00",
+  "window": {
+    "origin_start": "2026-10-01",
+    "origin_end": "2026-11-27",
+    "label_end": "2026-11-30"
+  },
+  "horizons": [1, 3, 7, 14, 30],
+  "n": 531,
+  "overall": {
+    "arifnet": 0.9634,
+    "baselines": {
+      "arima": 0.9962,
+      "persistence": 1.0,
+      "tft": 1.0644,
+      "lstm": 1.133,
+      "tcn_xgb": 1.186,
+      "svr": 1.1891,
+      "rf": 1.2145,
+      "bilstm": 1.2275,
+      "ridge": 1.2529,
+      "gru": 1.3557,
+      "lgbm": 1.3649,
+      "xgb": 1.3951,
+      "dialstm": 1.3974
+    }
+  },
+  "by_commodity": {
+    "com_14": {
+      "1": 1.0,
+      "3": 1.0,
+      "7": 0.981,
+      "14": 0.9403,
+      "30": 0.8359
+    },
+    "com_11": {
+      "1": 1.0,
+      "3": 1.0,
+      "7": 1.0,
+      "14": 1.0,
+      "30": 1.0073
+    },
+    "com_3": {
+      "1": null,
+      "3": null,
+      "7": null,
+      "14": null,
+      "30": null
+    }
+  },
+  "criteria": {
+    "K-1": {
+      "pass": true,
+      "detail": "relMAE gabungan A0 0.9634 < semua 13 baseline (terbaik ARIMA 0.9962)"
+    },
+    "K-2": {
+      "pass": true,
+      "detail": "DM-HLN per sel: vs BiLSTM lebih baik signifikan 7, lebih buruk 1; vs SVR lebih baik 8, lebih buruk 0"
+    },
+    "K-3": {
+      "pass": true,
+      "detail": "relMAE A0 <= 1.00 di h 1,3,7 untuk cabai dan bawang; beras tidak terdefinisi (harga tidak berubah sepanjang jendela, galat A0 = 0)"
+    },
+    "K-4": {
+      "pass": true,
+      "detail": "validasi: C-1 0.8887, C-2 0.8611 > A0 0.8503; prospektif: C-1 1.0897 > A0 0.9634"
+    },
+    "K-5": {
+      "pass": false,
+      "detail": "validasi h90/180/365: A0 0.783/0.738/0.829 vs baseline terbaik Ridge 0.736 / LightGBM 0.687 / BiLSTM 0.786"
+    }
+  }
+}

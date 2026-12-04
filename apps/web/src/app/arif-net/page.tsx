@@ -14,7 +14,11 @@ import {
   ACCURACY_HORIZONS,
   PARTS,
   PIPELINE,
-  PROSPECTIVE_OPENS,
+  PROSPECTIVE_ACCURACY,
+  PROSPECTIVE_BY_HORIZON,
+  PROSPECTIVE_CRITERIA,
+  PROSPECTIVE_HORIZONS,
+  PROSPECTIVE_OPENED,
 } from '@/content/arif-net';
 import { formatDateWib } from '@/lib/format';
 import { pageMetadata } from '@/lib/seo';
@@ -41,8 +45,8 @@ export default function ArifNet(): ReactNode {
               ARIF-Net A0 · v1.1.0
             </Chip>
             <Chip tone="kunyit-solid" size="S">
-              Uji prospektif dibuka sesudah{' '}
-              {formatDateWib(PROSPECTIVE_OPENS, 'short').replace(/^\w+, /, '')}
+              Lolos uji prospektif buta ·{' '}
+              {formatDateWib(PROSPECTIVE_OPENED, 'short').replace(/^\w+, /, '')}
             </Chip>
           </p>
           <h1 className="text-heading-h2-32 lg:text-heading-h1-40 text-balance">
@@ -177,9 +181,8 @@ export default function ArifNet(): ReactNode {
           </div>
           <p className="mt-4 text-[12px] text-muted-text">
             Sumber: repositori ARIF-Net v1.1.0 (run ulang 10–17 November 2026), model A0 yang
-            dibekukan dan dipakai Kawan Pasar. Selisih dengan BiLSTM tipis (0,013); uji prospektif
-            buta dibuka sesudah {formatDateWib(PROSPECTIVE_OPENS, 'long')} dan menjadi penentu klaim
-            keunggulan.
+            dibekukan dan dipakai Kawan Pasar. Selisih dengan BiLSTM tipis (0,013); klaim keunggulan
+            ditentukan oleh uji prospektif buta di bawah.
           </p>
         </div>
         <div className="rounded-xl border border-line bg-surface p-5 sm:p-6">
@@ -222,6 +225,122 @@ export default function ArifNet(): ReactNode {
                         className={`tabular py-2 pl-2 text-right font-mono ${v >= 1 ? 'font-bold text-chili-700' : ''}`}
                       >
                         {fmt(v)}
+                      </td>
+                    ))}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <section aria-labelledby="prospektif-title" className="flex flex-col gap-4">
+        <SectionHeader
+          id="prospektif-title"
+          title="Uji prospektif buta"
+          description={`Semua model dibekukan pada 17 November 2026, lalu diuji sekali pada harga 1 Oktober–30 November 2026 yang belum pernah dilihat. Dibuka ${formatDateWib(PROSPECTIVE_OPENED, 'long')}.`}
+        />
+        <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
+          <div className="rounded-xl border border-line bg-surface p-5 sm:p-6">
+            <h3 className="text-heading-card-16">Gabungan horizon 1–30 hari</h3>
+            <div
+              tabIndex={0}
+              role="region"
+              aria-label="Tabel uji prospektif (bisa digeser)"
+              className="relative mt-3 overflow-x-auto"
+            >
+              <table className="w-full min-w-[18rem] text-left text-sm">
+                <caption className="sr-only">
+                  Uji prospektif: relMAE gabungan ARIF-Net dan pembanding
+                </caption>
+                <thead className="sr-only">
+                  <tr>
+                    <th scope="col">Model</th>
+                    <th scope="col">relMAE</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {PROSPECTIVE_ACCURACY.map((r, i) => (
+                    <tr key={r.model} className="border-t border-line first:border-t-0">
+                      <th
+                        scope="row"
+                        className={`py-1.5 pr-3 font-medium ${i === 0 ? 'text-terong-600' : ''}`}
+                      >
+                        {r.model}
+                        <span className="block text-[11px] font-normal text-muted-text">
+                          {r.note}
+                        </span>
+                      </th>
+                      <td className="tabular w-16 py-1.5 pl-3 text-right font-mono font-semibold">
+                        {fmt(r.relMae)}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+            <p className="mt-3 text-[12px] text-muted-text">
+              531 prediksi, 3 komoditas, ensembel 5 percobaan. Enam model pembanding lain tercatat
+              lebih buruk (1,215–1,397).
+            </p>
+          </div>
+          <div className="rounded-xl border border-line bg-surface p-5 sm:p-6">
+            <h3 className="text-heading-card-16">Kriteria yang didaftarkan sebelum uji</h3>
+            <ul className="mt-3 flex flex-col gap-2">
+              {PROSPECTIVE_CRITERIA.map((k) => (
+                <li key={k.id} className="flex gap-3 text-body-small-13 text-ink-2">
+                  <span
+                    className={`shrink-0 rounded px-1.5 py-0.5 font-mono text-[12px] font-semibold ${k.pass ? 'bg-green-100 text-green-900' : 'bg-chili-100 text-chili-700'}`}
+                  >
+                    {k.id} {k.pass ? 'lolos' : 'gagal'}
+                  </span>
+                  <span>{k.text}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </div>
+        <div className="rounded-xl border border-line bg-surface p-5 sm:p-6">
+          <h3 className="text-heading-card-16">Per komoditas dan horizon (uji prospektif)</h3>
+          <p className="mt-1 text-body-small-13 text-ink-2">
+            Di bawah 1,000 berarti lebih akurat daripada menebak harga tetap. Harga beras medium I
+            tidak berubah selama jendela uji, sehingga nilainya tidak terdefinisi (&ndash;).
+          </p>
+          <div
+            tabIndex={0}
+            role="region"
+            aria-label="Tabel uji prospektif per horizon (bisa digeser)"
+            className="relative mt-4 overflow-x-auto"
+          >
+            <table className="w-full min-w-[28rem] text-left text-sm">
+              <caption className="sr-only">
+                Uji prospektif ARIF-Net menurut komoditas dan horizon (relMAE)
+              </caption>
+              <thead>
+                <tr className="text-[12px] text-muted-text">
+                  <th scope="col" className="py-1.5 pr-3 font-medium">
+                    Komoditas
+                  </th>
+                  {PROSPECTIVE_HORIZONS.map((h) => (
+                    <th key={h} scope="col" className="py-1.5 pl-2 text-right font-medium">
+                      {h} hari
+                    </th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody>
+                {PROSPECTIVE_BY_HORIZON.map((row) => (
+                  <tr key={row.commodity} className="border-t border-line">
+                    <th scope="row" className="py-2 pr-3 font-medium">
+                      {row.commodity}
+                    </th>
+                    {row.relMae.map((v, i) => (
+                      <td
+                        key={PROSPECTIVE_HORIZONS[i]}
+                        className={`tabular py-2 pl-2 text-right font-mono ${v !== null && v > 1 ? 'font-bold text-chili-700' : ''}`}
+                      >
+                        {v === null ? '–' : fmt(v)}
                       </td>
                     ))}
                   </tr>

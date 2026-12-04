@@ -40,8 +40,66 @@ export const ACCURACY_BY_HORIZON: readonly { commodity: string; relMae: readonly
 ];
 export const ACCURACY_HORIZONS = [1, 3, 7, 14, 30, 90, 180, 365] as const;
 
-/** The blind prospective test (data after 30 Sep 2026) is opened once, after this date. */
+/** The blind prospective test (data after 30 Sep 2026) was opened once, after this date. */
 export const PROSPECTIVE_OPENS = '2026-11-30';
+
+/**
+ * Blind prospective test, opened once on 3 Dec 2026 (ARIF-Net protocol v1.1.0 § 5–6): origins
+ * 1 Oct – 27 Nov 2026, labels up to 30 Nov 2026, horizons 1–30 days, 531 rows. Pooled relMAE over
+ * all rows, 5-seed ensembles. Source: services/model-arifnet/model/prospective-v1.1.0.json, which
+ * a test checks these figures against.
+ */
+export const PROSPECTIVE_OPENED = '2026-12-03';
+export const PROSPECTIVE_HORIZONS = [1, 3, 7, 14, 30] as const;
+
+export const PROSPECTIVE_ACCURACY: readonly AccuracyRow[] = [
+  { model: 'ARIF-Net (A0)', relMae: 0.963, note: 'Model yang dipakai' },
+  { model: 'ARIMA', relMae: 0.996, note: 'Pembanding terbaik di uji ini' },
+  { model: 'Persistence', relMae: 1, note: 'Acuan: harga dianggap tetap' },
+  { model: 'Temporal fusion transformer', relMae: 1.064, note: 'Berbasis atensi' },
+  { model: 'LSTM', relMae: 1.133, note: 'Rekuren' },
+  { model: 'SVR', relMae: 1.189, note: 'Kernel' },
+  { model: 'BiLSTM', relMae: 1.228, note: 'Terbaik di validasi' },
+];
+
+/** ARIF-Net prospective relMAE per commodity and horizon; null = price never moved (undefined). */
+export const PROSPECTIVE_BY_HORIZON: readonly {
+  commodity: string;
+  relMae: readonly (number | null)[];
+}[] = [
+  { commodity: 'Cabai merah keriting', relMae: [1, 1, 0.981, 0.9403, 0.8359] },
+  { commodity: 'Bawang merah', relMae: [1, 1, 1, 1, 1.0073] },
+  { commodity: 'Beras medium I', relMae: [null, null, null, null, null] },
+];
+
+/** Status of the criteria registered before the opening (protocol § 5), reported as they are. */
+export const PROSPECTIVE_CRITERIA: readonly { id: string; pass: boolean; text: string }[] = [
+  {
+    id: 'K-1',
+    pass: true,
+    text: 'Lebih akurat daripada ke-13 model pembanding (relMAE gabungan 0,963; terbaik berikutnya ARIMA 0,996).',
+  },
+  {
+    id: 'K-2',
+    pass: true,
+    text: 'Keunggulan signifikan (uji Diebold–Mariano): lebih baik di 7 sel dan lebih buruk di 1 sel dibanding BiLSTM; 8 lawan 0 dibanding SVR.',
+  },
+  {
+    id: 'K-3',
+    pass: true,
+    text: 'Tidak lebih buruk daripada "harga tetap" untuk 1, 3, dan 7 hari.',
+  },
+  {
+    id: 'K-4',
+    pass: true,
+    text: 'Kepala kejadian dan komponen tren terbukti berkontribusi: tanpa keduanya model lebih buruk.',
+  },
+  {
+    id: 'K-5',
+    pass: false,
+    text: 'Untuk 90–365 hari (hanya bisa dinilai di validasi), ARIF-Net lebih baik daripada "harga tetap" tetapi belum mengungguli semua pembanding.',
+  },
+];
 
 export const PIPELINE: readonly { title: string; note: string }[] = [
   { title: 'Data harga PIHPS', note: 'Kramat Jati · harian' },
@@ -84,11 +142,12 @@ export const LIMITS: readonly { title: string; items: readonly string[] }[] = [
   {
     title: 'Model',
     items: [
-      'Angka akurasi adalah hasil validasi. Uji prospektif buta (data sesudah 30 September 2026) baru dibuka sesudah 30 November 2026.',
-      'Untuk 1 sampai 7 hari ke depan, ARIF-Net setara dengan anggapan "harga tetap". Keunggulannya baru terlihat mulai 14 hari.',
+      'Uji prospektif buta (Oktober–November 2026) hanya mencakup sekitar 2 bulan dan horizon 1 sampai 30 hari. Prediksi 90, 180, dan 365 hari hanya didukung hasil validasi, dan di sana ARIF-Net belum mengungguli semua model pembanding.',
+      'Untuk 1 sampai 7 hari ke depan, ARIF-Net setara dengan anggapan "harga tetap". Keunggulannya baru terlihat mulai 7 sampai 14 hari, terutama untuk cabai.',
       'Untuk beras medium I, ARIF-Net belum lebih akurat daripada anggapan "harga tetap"; prediksinya hampir selalu "stabil".',
       'Lonjakan harga mendadak belum sepenuhnya tertangani.',
-      'Keunggulan atas BiLSTM pada validasi masih tipis.',
+      'Keunggulan atas BiLSTM pada validasi masih tipis; pada uji prospektif selisih dengan "harga tetap" sekitar 4%.',
+      'Selama uji prospektif harga beras medium I tidak berubah sama sekali, sehingga akurasinya untuk beras belum teruji.',
       'Prediksi 180 dan 365 hari memakai perkiraan tanggal Ramadan, Idulfitri, dan Iduladha 2027, sampai tanggal resmi (SKB) tersedia.',
     ],
   },
@@ -114,7 +173,7 @@ export const LIMITS: readonly { title: string; items: readonly string[] }[] = [
 export const OPEN_DECISIONS: readonly { decision: string; status: string; impact: string }[] = [
   {
     decision: 'Arsitektur final ARIF-Net',
-    status: 'A0 dibekukan; menunggu uji prospektif',
+    status: 'A0 lolos uji prospektif (K-1 sampai K-4) dan tetap dipakai',
     impact: 'Label status model dan teks penjelasan',
   },
   { decision: 'Perluasan multi-pasar', status: 'Tahap TA', impact: 'Pilihan pasar di navigasi' },
